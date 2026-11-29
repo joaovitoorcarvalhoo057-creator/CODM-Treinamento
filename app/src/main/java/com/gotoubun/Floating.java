@@ -116,7 +116,7 @@ public class Floating extends Service {
         } else {
             LAYOUT_FLAG = WindowManager.LayoutParams.TYPE_SYSTEM_OVERLAY;
         }
-        final WindowManager.LayoutParams canvasLayoutParams = new WindowManager.LayoutParams(
+        canvasLayoutParams = new WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT, 0, getNavigationBarHeight(),
             LAYOUT_FLAG,
