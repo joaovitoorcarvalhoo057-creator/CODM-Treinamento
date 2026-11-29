@@ -1,5 +1,4 @@
-
-name: Verificar projeto MIRA PRO
+name: Gerar APK MIRA PRO
 
 on:
   workflow_dispatch:
@@ -7,33 +6,40 @@ on:
     branches:
       - main
 
-permissions:
-  contents: read
-
 jobs:
-  verificar:
+  construir:
     runs-on: ubuntu-latest
 
     steps:
       - name: Baixar projeto
         uses: actions/checkout@v4
 
-      - name: Configurar Java 11
+      - name: Configurar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
       - name: Configurar Android SDK
         uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
       - name: Instalar plataforma Android
         run: |
-          sdkmanager "platforms;android-30"
-          sdkmanager "build-tools;30.0.3"
+          sdkmanager "platforms;android-35"
+          sdkmanager "build-tools;35.0.0"
 
-      - name: Preparar Gradle
-        run: chmod +x ./gradlew
+      - name: Compilar APK
+        run: gradle assembleDebug
 
-      - name: Verificar compilação Java
-        run: ./gradlew --no-daemon :app:compileDebugJavaWithJavac
+      - name: Salvar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MIRA-PRO-APK
+          path: app/build/outputs/apk/debug/*.apk
