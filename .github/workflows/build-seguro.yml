@@ -1,0 +1,26 @@
+name: Build Android Seguro
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Verificar estrutura
+        run: |
+          echo "Verificando projeto Android..."
+          test -f settings.gradle
+          test -f build.gradle
+          test -f gradlew
+          echo "Estrutura encontrada."
