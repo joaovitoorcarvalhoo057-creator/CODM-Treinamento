@@ -131,9 +131,13 @@ public class Floating extends Service {
         canvasLayoutParams.x = 0;
         canvasLayoutParams.y = 0;
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
-		canvasLayout = new CanvasView(this);
-		windowManager.addView(canvasLayout, canvasLayoutParams);
-		
+
+if (windowManager == null) {
+    throw new IllegalStateException("WindowManager não disponível");
+}
+
+canvasLayout = new CanvasView(this);
+windowManager.addView(canvasLayout, canvasLayoutParams);
     }
 	private int getNavigationBarHeight() {
         boolean hasMenuKey = ViewConfiguration.get(this).hasPermanentMenuKey();
