@@ -1080,31 +1080,48 @@ protected void onDraw(Canvas canvas) {
         public void handleMessage(Message msg) {
             super.handleMessage(msg);
             if (msg.what == 0) {
-                try {
-                    Point screenSize = new Point();
-                    Display display = windowManager.getDefaultDisplay();
-                    display.getRealSize(screenSize);
+    try {
+        Point screenSize = new Point();
+        Display display = windowManager.getDefaultDisplay();
 
-                    screenWidth = screenSize.x;
-                    screenHeight = screenSize.y;
+        display.getRealSize(screenSize);
 
-                    android.view.ViewGroup.LayoutParams LayoutParams = null;
-					windowManager.updateViewLayout(canvasLayout, LayoutParams);
+        screenWidth = screenSize.x;
+        screenHeight = screenSize.y;
 
-                } catch (Exception ex) {
-                    ex.printStackTrace();
-                }
-            }
-            if (msg.what == 1) {
-                Random random = new Random();
-				int randIdx = random.nextInt(Title().length());
-                int randChoose = random.nextInt(M_RAND_TITLE.length());
-                char[] newTitle =Title().toCharArray();
-                newTitle[randIdx] = M_RAND_TITLE.charAt(randChoose);
-                textTitle.setText(String.valueOf(newTitle));
-            }
+        if (canvasLayout != null && canvasLayoutParams != null) {
+            windowManager.updateViewLayout(canvasLayout, canvasLayoutParams);
         }
-    };
+
+    } catch (Exception ex) {
+        ex.printStackTrace();
+    }
+}
+
+if (msg.what == 1) {
+    try {
+        String title = Title();
+
+        if (title != null && !title.isEmpty()
+                && M_RAND_TITLE != null && !M_RAND_TITLE.isEmpty()
+                && textTitle != null) {
+
+            Random random = new Random();
+
+            char[] newTitle = title.toCharArray();
+
+            int randIdx = random.nextInt(newTitle.length);
+            int randChoose = random.nextInt(M_RAND_TITLE.length());
+
+            newTitle[randIdx] = M_RAND_TITLE.charAt(randChoose);
+
+            textTitle.setText(String.valueOf(newTitle));
+        }
+
+    } catch (Exception ex) {
+        ex.printStackTrace();
+    }
+}
 
 	
  
