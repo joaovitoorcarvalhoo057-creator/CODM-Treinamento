@@ -1102,75 +1102,54 @@ public void onDestroy() {
         @Override
         public void handleMessage(Message msg) {
             super.handleMessage(msg);
-            if (msg.what == 0) {
-    try {
-        Point screenSize = new Point();
-        Display display = windowManager.getDefaultDisplay();
+                    if (msg.what == 1) {
+                try {
+                    String title = Title();
 
-        display.getRealSize(screenSize);
+                    if (title != null && !title.isEmpty()
+                            && M_RAND_TITLE != null && !M_RAND_TITLE.isEmpty()
+                            && textTitle != null) {
 
-        screenWidth = screenSize.x;
-        screenHeight = screenSize.y;
+                        Random random = new Random();
 
-        Thread mUpdateCanvas = new Thread() {
-    @Override
-    public void run() {
-        android.os.Process.setThreadPriority(
-            android.os.Process.THREAD_PRIORITY_DISPLAY
-        );
+                        char[] newTitle = title.toCharArray();
 
-        while (isAlive() && !isInterrupted()) {
-            try {
-                if (canvasLayout != null) {
-                    canvasLayout.postInvalidate();
+                        int randIdx = random.nextInt(newTitle.length);
+                        int randChoose = random.nextInt(M_RAND_TITLE.length());
+
+                        newTitle[randIdx] = M_RAND_TITLE.charAt(randChoose);
+
+                        textTitle.setText(String.valueOf(newTitle));
+                    }
+                } catch (Exception ex) {
+                    ex.printStackTrace();
                 }
-
-                Thread.sleep(sleepTime);
-
-            } catch (InterruptedException ex) {
-                interrupt();
-                break;
-            } catch (Exception ex) {
-                ex.printStackTrace();
             }
         }
-    }
-};
-
-            Random random = new Random();
-
-            char[] newTitle = title.toCharArray();
-
-            int randIdx = random.nextInt(newTitle.length);
-            int randChoose = random.nextInt(M_RAND_TITLE.length());
-
-            newTitle[randIdx] = M_RAND_TITLE.charAt(randChoose);
-
-            textTitle.setText(String.valueOf(newTitle));
-        }
-    } catch (Exception ex) {
-        ex.printStackTrace();
-    }
-}
-        }
     };
-	
- 
-	
-	native String Title();
-	
+
+    native String Title();
+
     Thread mUpdateCanvas = new Thread() {
         @Override
         public void run() {
-            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DISPLAY);
+            android.os.Process.setThreadPriority(
+                    android.os.Process.THREAD_PRIORITY_DISPLAY
+            );
+
             while (isAlive() && !isInterrupted()) {
                 try {
-                    canvasLayout.postInvalidate();
+                    if (canvasLayout != null) {
+                        canvasLayout.postInvalidate();
+                    }
 
-long t1 = System.currentTimeMillis();
-canvasLayout.postInvalidate();
-long td = System.currentTimeMillis() - t1;
-Thread.sleep(sleepTime);
+                    Thread.sleep(sleepTime);
+
+                } catch (InterruptedException ex) {
+                    interrupt();
+                    break;
+
+                } catch (Exception ex) {
                     ex.printStackTrace();
                 }
             }
@@ -1180,21 +1159,36 @@ Thread.sleep(sleepTime);
     Thread mUpdateThread = new Thread() {
         @Override
         public void run() {
-            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DISPLAY);
+            android.os.Process.setThreadPriority(
+                    android.os.Process.THREAD_PRIORITY_DISPLAY
+            );
+
             while (isAlive() && !isInterrupted()) {
                 try {
                     long t1 = System.currentTimeMillis();
+
                     Point screenSize = new Point();
+
                     Display display = windowManager.getDefaultDisplay();
                     display.getRealSize(screenSize);
 
-                    if (screenWidth != screenSize.x || screenHeight != screenSize.y) {
+                    if (screenWidth != screenSize.x
+                            || screenHeight != screenSize.y) {
+
                         handler.sendEmptyMessage(0);
                     }
+
                     handler.sendEmptyMessage(1);
 
                     long td = System.currentTimeMillis() - t1;
-                    Thread.sleep(Math.max(Math.min(0, sleepTime - td), sleepTime));
+
+                    Thread.sleep(
+                            Math.max(
+                                    Math.min(0, sleepTime - td),
+                                    sleepTime
+                            )
+                    );
+
                 } catch (Exception ex) {
                     ex.printStackTrace();
                 }
@@ -1202,3 +1196,5 @@ Thread.sleep(sleepTime);
         }
     };
 }
+    	
+    
