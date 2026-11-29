@@ -1157,11 +1157,11 @@ if (msg.what == 1) {
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DISPLAY);
             while (isAlive() && !isInterrupted()) {
                 try {
-                    long t1 = System.currentTimeMillis();
                     canvasLayout.postInvalidate();
-                    long td = System.currentTimeMillis() - t1;
-                    Thread.sleep(Math.max(Math.min(0, sleepTime - td), sleepTime));
-                } catch (Exception ex) {
+
+long td = System.currentTimeMillis() - t1;
+long delay = Math.max(0, sleepTime - td);
+Thread.sleep(delay);
                     ex.printStackTrace();
                 }
             }
