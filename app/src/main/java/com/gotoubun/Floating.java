@@ -156,7 +156,7 @@ protected void onDraw(Canvas canvas) {
         ex.printStackTrace();
     }
 }
-
+	}
 	private void UpdateConfiguration(String s, Object v) {
         try {
             onSendConfig(s, v.toString());
