@@ -148,15 +148,13 @@ public class Floating extends Service {
             super(context);
         }
 		
-        @Override
+@Override
 protected void onDraw(Canvas canvas) {
     try {
         onCanvasDraw(canvas, screenWidth, screenHeight, density);
     } catch (Exception ex) {
         ex.printStackTrace();
     }
-
-    postInvalidateDelayed(16);
 }
 
 	private void UpdateConfiguration(String s, Object v) {
