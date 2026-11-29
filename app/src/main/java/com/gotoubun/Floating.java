@@ -1160,7 +1160,7 @@ if (msg.what == 1) {
                     canvasLayout.postInvalidate();
 
 long td = System.currentTimeMillis() - t1;
-long delay = Math.max(0, sleepTime - td);
+	Thread.sleep(sleepTime);				
 Thread.sleep(delay);
                     ex.printStackTrace();
                 }
