@@ -433,7 +433,10 @@ void *Init_Thread(void *) {
 
 
     bInitDone = true;
-
+pthread_t mainThread;
+if (pthread_create(&mainThread, 0, Main_Thread, 0) == 0) {
+    pthread_detach(mainThread);
+}
     return 0;
 }
 
