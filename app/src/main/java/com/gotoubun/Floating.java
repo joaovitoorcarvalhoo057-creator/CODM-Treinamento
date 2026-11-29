@@ -1117,12 +1117,12 @@ if (msg.what == 1) {
 
             textTitle.setText(String.valueOf(newTitle));
         }
-
     } catch (Exception ex) {
         ex.printStackTrace();
     }
 }
-};
+        }
+    };
 	
  
 	
