@@ -170,24 +170,43 @@ protected void onDraw(Canvas canvas) {
     
 
     @Override
-    public void onDestroy() {
-        super.onDestroy();
-        if (mUpdateCanvas.isAlive()) {
-            mUpdateCanvas.interrupt();
+public void onDestroy() {
+    if (mUpdateCanvas != null && mUpdateCanvas.isAlive()) {
+        mUpdateCanvas.interrupt();
+    }
+
+    if (mUpdateThread != null && mUpdateThread.isAlive()) {
+        mUpdateThread.interrupt();
+    }
+
+    if (windowManager != null) {
+        try {
+            if (iconLayout != null) {
+                windowManager.removeView(iconLayout);
+            }
+        } catch (IllegalArgumentException e) {
+            e.printStackTrace();
         }
-        if (mUpdateThread.isAlive()) {
-            mUpdateThread.interrupt();
+
+        try {
+            if (mainLayout != null) {
+                windowManager.removeView(mainLayout);
+            }
+        } catch (IllegalArgumentException e) {
+            e.printStackTrace();
         }
-        if (iconLayout != null) {
-            windowManager.removeView(iconLayout);
-        }
-        if (mainLayout != null) {
-            windowManager.removeView(mainLayout);
-        }
-        if (canvasLayout != null) {
-            windowManager.removeView(canvasLayout);
+
+        try {
+            if (canvasLayout != null) {
+                windowManager.removeView(canvasLayout);
+            }
+        } catch (IllegalArgumentException e) {
+            e.printStackTrace();
         }
     }
+
+    super.onDestroy();
+}
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
