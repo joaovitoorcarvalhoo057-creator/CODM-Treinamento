@@ -1159,9 +1159,10 @@ if (msg.what == 1) {
                 try {
                     canvasLayout.postInvalidate();
 
+long t1 = System.currentTimeMillis();
+canvasLayout.postInvalidate();
 long td = System.currentTimeMillis() - t1;
-	Thread.sleep(sleepTime);				
-Thread.sleep(delay);
+Thread.sleep(sleepTime);
                     ex.printStackTrace();
                 }
             }
