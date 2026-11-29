@@ -1122,7 +1122,7 @@ if (msg.what == 1) {
         ex.printStackTrace();
     }
 }
-
+};
 	
  
 	
