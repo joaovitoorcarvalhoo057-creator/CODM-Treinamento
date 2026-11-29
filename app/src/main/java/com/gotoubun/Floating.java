@@ -1112,22 +1112,30 @@ public void onDestroy() {
         screenWidth = screenSize.x;
         screenHeight = screenSize.y;
 
-        if (canvasLayout != null && canvasLayoutParams != null) {
-            windowManager.updateViewLayout(canvasLayout, canvasLayoutParams);
+        Thread mUpdateCanvas = new Thread() {
+    @Override
+    public void run() {
+        android.os.Process.setThreadPriority(
+            android.os.Process.THREAD_PRIORITY_DISPLAY
+        );
+
+        while (isAlive() && !isInterrupted()) {
+            try {
+                if (canvasLayout != null) {
+                    canvasLayout.postInvalidate();
+                }
+
+                Thread.sleep(sleepTime);
+
+            } catch (InterruptedException ex) {
+                interrupt();
+                break;
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
         }
-
-    } catch (Exception ex) {
-        ex.printStackTrace();
     }
-}
-
-if (msg.what == 1) {
-    try {
-        String title = Title();
-
-        if (title != null && !title.isEmpty()
-                && M_RAND_TITLE != null && !M_RAND_TITLE.isEmpty()
-                && textTitle != null) {
+};
 
             Random random = new Random();
 
