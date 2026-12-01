@@ -243,7 +243,14 @@ public void onDestroy() {
             tabWidth = convertSizeToDp(0);
             tabHeight = convertSizeToDp(0);
 		    
-		    CreateCanvas();
+		    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
+        Settings.canDrawOverlays(this)) {
+    try {
+        CreateCanvas();
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+}
 		
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 type = 2038;
