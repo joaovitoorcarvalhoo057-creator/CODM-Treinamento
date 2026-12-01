@@ -243,6 +243,7 @@ public void onDestroy() {
             tabWidth = convertSizeToDp(0);
             tabHeight = convertSizeToDp(0);
 		    
+		    CreateCanvas();
 		
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 type = 2038;
