@@ -55,4 +55,4 @@ public class Launcher {
 
     private static native void Init(Context mContext);
 }
-```
+
