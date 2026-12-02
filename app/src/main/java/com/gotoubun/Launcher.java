@@ -1,5 +1,3 @@
-package com.gotoubun;
-
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -15,23 +13,46 @@ public class Launcher {
     }
 
     private static SharedPreferences m_Prefs;
+
     public static void Init(Object object) {
+
         Context m_Context = (Context) object;
         Activity m_Activity = (Activity) object;
-        Init(m_Context);
-        if (Build.VERSION.SDK_INT >= 23) {
-            if (!Settings.canDrawOverlays(m_Context)) {
-                Intent i = new Intent(m_Context.getApplicationContext(), Floating.class);
 
-if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-    m_Context.startForegroundService(i);
-} else {
-    m_Context.startService(i);
-}
+        Init(m_Context);
+
+        // Verifica permissão para mostrar o overlay
+        if (Build.VERSION.SDK_INT >= 23) {
+
+            if (!Settings.canDrawOverlays(m_Context)) {
+
+                Intent intent = new Intent(
+                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:" + m_Context.getPackageName())
+                );
+
+                m_Activity.startActivity(intent);
+
+                // Para aqui até o usuário conceder a permissão
+                return;
             }
         }
-            Intent i = new Intent(m_Context.getApplicationContext(), Floating.class);
+
+        // Inicia o serviço Floating
+        Intent i = new Intent(
+                m_Context.getApplicationContext(),
+                Floating.class
+        );
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+
+            m_Context.startForegroundService(i);
+
+        } else {
+
             m_Context.startService(i);
         }
+    }
+
     private static native void Init(Context mContext);
 }
