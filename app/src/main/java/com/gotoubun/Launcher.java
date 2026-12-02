@@ -1,3 +1,5 @@
+package com.gotoubun;
+
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -21,7 +23,6 @@ public class Launcher {
 
         Init(m_Context);
 
-        // Verifica permissão para mostrar o overlay
         if (Build.VERSION.SDK_INT >= 23) {
 
             if (!Settings.canDrawOverlays(m_Context)) {
@@ -33,12 +34,10 @@ public class Launcher {
 
                 m_Activity.startActivity(intent);
 
-                // Para aqui até o usuário conceder a permissão
                 return;
             }
         }
 
-        // Inicia o serviço Floating
         Intent i = new Intent(
                 m_Context.getApplicationContext(),
                 Floating.class
@@ -56,3 +55,4 @@ public class Launcher {
 
     private static native void Init(Context mContext);
 }
+```
