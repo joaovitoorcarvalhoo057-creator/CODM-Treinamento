@@ -21,8 +21,13 @@ public class Launcher {
         Init(m_Context);
         if (Build.VERSION.SDK_INT >= 23) {
             if (!Settings.canDrawOverlays(m_Context)) {
-                Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + m_Context.getPackageName()));
-                m_Activity.startActivity(intent);
+                Intent i = new Intent(m_Context.getApplicationContext(), Floating.class);
+
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+    m_Context.startForegroundService(i);
+} else {
+    m_Context.startService(i);
+}
             }
         }
             Intent i = new Intent(m_Context.getApplicationContext(), Floating.class);
