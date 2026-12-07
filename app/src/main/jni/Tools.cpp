@@ -1,4 +1,11 @@
 #include "Tools.h"
+#include <cstdio>
+#include <cstdlib>
+#include <string>
+#include <sys/types.h>
+#include <sys/uio.h>
+#include <unistd.h>
+#include <sys/syscall.h>
 
 #if defined(__arm__)
 #define process_vm_readv_syscall 376
@@ -14,7 +21,32 @@
 #define process_vm_writev_syscall 311
 #endif
 
-pid_t target_pid = -1;
+int encontrarPID() {
+    FILE* pipe = popen(
+        "pidof com.activision.callofduty.shooter",
+        "r"
+    );
+
+    if (!pipe) return -1;
+
+    int pid = -1;
+    fscanf(pipe, "%d", &pid);
+
+    pclose(pipe);
+    return pid;
+}
+
+int main() {
+    int pid = encontrarPID();
+
+    if (pid > 0) {
+        printf("CODM encontrado! PID: %d\n", pid);
+    } else {
+        printf("CODM nao encontrado.\n");
+    }
+
+    return 0;
+}
 
 ssize_t process_v(pid_t __pid, const struct iovec *__local_iov, unsigned long __local_iov_count, const struct iovec *__remote_iov, unsigned long __remote_iov_count, unsigned long __flags, bool iswrite) {
     return syscall((iswrite ? process_vm_writev_syscall : process_vm_readv_syscall), __pid, __local_iov, __local_iov_count, __remote_iov, __remote_iov_count, __flags);
