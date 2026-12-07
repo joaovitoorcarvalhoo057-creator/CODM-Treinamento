@@ -20,8 +20,8 @@
 #define process_vm_readv_syscall 310
 #define process_vm_writev_syscall 311
 #endif
-int target_pid() {
-pid_t target_pid = -1
+
+bool targe_pid() {
     if (target_pid == -1) {
         target_pid = encontrarPID();
     }
