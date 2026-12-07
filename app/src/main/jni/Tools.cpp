@@ -20,7 +20,15 @@
 #define process_vm_readv_syscall 310
 #define process_vm_writev_syscall 311
 #endif
+int target_pid() {
+pid_t target_pid = -1
+    if (target_pid == -1) {
+        target_pid = encontrarPID();
+    }
 
+    ssize_t bytes = process_v(target_pid, local, 1, remote, 1, 0, write);
+    return bytes == size;
+}
 int encontrarPID() {
     FILE* pipe = popen(
         "pidof com.activision.callofduty.shooter",
