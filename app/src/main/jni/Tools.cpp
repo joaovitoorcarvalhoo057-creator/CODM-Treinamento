@@ -26,8 +26,6 @@ int target_pid = -1;
         target_pid = encontrarPID();
     }
 
-    ssize_t bytes = process_v(target_pid, local, 1, remote, 1, 0, write);
-    return bytes == size;
 }
 int encontrarPID() {
     FILE* pipe = popen(
