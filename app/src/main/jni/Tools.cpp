@@ -21,8 +21,8 @@
 #define process_vm_writev_syscall 311
 #endif
 
-int target_pid = -1; 
-    if (target_pid == -1) {
+int target_pid = -1; {
+    if (target_pid == -1) 
         target_pid = encontrarPID();
     }
 
