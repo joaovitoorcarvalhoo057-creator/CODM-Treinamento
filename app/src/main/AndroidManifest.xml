@@ -3,39 +3,66 @@
     xmlns:tools="http://schemas.android.com/tools"
     package="com.gotoubun">
 
+    <!-- ==================== PERMISSÕES DE REDE E ARQUIVOS ==================== -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    
+    <!-- Storage: Necessário para salvar logs de scan ou configurações -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
 
+    <!-- ==================== PERMISSÕES DE SISTEMA E UI ==================== -->
+    <!-- Para a janela flutuante (Overlay) -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    
+    <!-- Para manter o serviço vivo em segundo plano -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    
+    <!-- Para a notificação do serviço foreground (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    
+    <!-- Para verificar se o CoD Mobile está instalado (opcional, mas recomendado) -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+
+    <!-- ==================== APLICAÇÃO ==================== -->
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:requestLegacyExternalStorage="true">
+        android:requestLegacyExternalStorage="true"
+        android:hardwareAccelerated="true">
 
+        <!-- ==================== ATIVIDADE PRINCIPAL ==================== -->
         <activity
             android:name="com.gotoubun.MainActivity"
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
-            android:exported="true">
+            android:exported="true"
+            android:configChanges="orientation|keyboardHidden|screenSize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
+        <!-- ==================== SERVIÇO FLUTUANTE ==================== -->
+        <!-- 
+            IMPORTANTE: 
+            1. foregroundServiceType="dataSync" permite que o serviço faça trabalho 
+               pesado (scans de memória) sem ser matado pelo sistema.
+            2. android:enabled="true" garante que o serviço esteja disponível.
+        -->
         <service
             android:name="com.gotoubun.Floating"
             android:stopWithTask="true"
-            android:exported="false" />
+            android:exported="false"
+            android:enabled="true"
+            android:foregroundServiceType="dataSync|mediaPlayback" />
 
     </application>
 </manifest>
