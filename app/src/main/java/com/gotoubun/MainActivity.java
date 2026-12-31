@@ -47,7 +47,7 @@ public class MainActivity extends Activity {
             requestPermissions(PERMISSIONS_STORAGE, 100);
             
             // Pede permissão de notificações (Android 13+)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (Build.VERSION.SDK_INT >= 33) {
                 requestPermissions(new String[]{PERMISSION_NOTIFICATIONS}, 101);
             }
         }
