@@ -1,11 +1,12 @@
 package com.gotoubun;
 
-import android.annotation.SuppressLint;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -13,7 +14,6 @@ import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.Point;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -28,22 +28,11 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.CompoundButton;
-import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
 import android.widget.RelativeLayout;
-import android.widget.ScrollView;
-import android.widget.SeekBar;
-import android.widget.Spinner;
-import android.widget.Switch;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.util.Random;
 
@@ -53,18 +42,22 @@ public class Floating extends Service {
         System.loadLibrary("nino");
     }
 
+    // --- CONSTANTES E ESTADO ---
+    private static final int NOTIFICATION_ID = 1001;
+    private static final String CHANNEL_ID = "floating_service_channel";
+    
     private WindowManager windowManager;
     private Point screenSize = new Point();
-    private int screenWidth, screenHeight, screenDpi;
+    private int screenWidth, screenHeight;
     private float density;
-    private int type;
+    private int overlayType;
 
-    // Layouts
+    // UI Elements
     private RelativeLayout iconLayout;
-    private LinearLayout mainLayout;
-    private CanvasView canvasLayout;
     private ImageView iconImg;
+    private LinearLayout mainLayout;
     private TextView textTitle;
+    private CanvasView canvasLayout;
 
     // Layout Params
     private WindowManager.LayoutParams iconLayoutParams;
@@ -73,25 +66,23 @@ public class Floating extends Service {
 
     // Config
     private SharedPreferences configPrefs;
-    private final String[] listTab = new String[]{"Player Visual", "Aim Menu", "Settings"};
-    private final LinearLayout[] pageLayouts = new LinearLayout[listTab.length];
-    private int lastSelectedPage = 0;
-    private String M_RAND_TITLE = "-";
-
-    // UI Constants
-    private final int layoutWidth = 400; // Em DP
-    private final int layoutHeight = 225;
-    private final int iconSize = 40;
-    private final int menuButtonSize = 30;
+    private String M_RAND_TITLE = "CODM MIRA PRO";
+    
+    // UI Constants (DP)
+    private final int layoutWidth = 350; 
+    private final int layoutHeight = 250;
+    private final int iconSize = 48;
 
     // Threads & Handler
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
-    private Thread mUpdateCanvas;
     private Thread mUpdateThread;
     private volatile boolean isRunning = false;
     private final long sleepTime = 16; // ~60 FPS
 
-    // Native Methods
+    // Base64 Icon (Padrão simples, substitua pelo seu se necessário)
+    private static final String ICON_BASE64 = "iVBORw0KGgoAAAANSUhEUgAAALUAAAC1CAYAAAAZU76pAAAgAElEQVR4nOy9CZhk51UleP63xx6REblnZda+SlXaF0uyJG+yJcsGYwPGGLptMHsPNAOYxbQ/umEYxmBoA83wNdgGhsYLnpZlYxvJsvZdKpWqSrVX5b7HHvH297/57n2RWSWbxjQjtapK9fsLVyqXWN677777n3vOubi0Lq2LbYlX+vPEcfwKPyEA1wc0A4Hu4ZM/9/MDc08+/QvXf/C9f/ZDP/LjU0gXAU1DKACNfl9IeIgQyxiWNABNrr0xQAggVpLnXHtor+zbvbT+dUuIVy4UlfP9HEQUhykFUCLo0sRPfuw3l0f7Ml3r8185/afvee+9X/mrz7wBngtN9IKUDlAsYSoaEAYIIREiQiREEscCkAIIESMUr/AFeGmdF+v8z9QAfEjEsYAZCrh6jPknvp46+dHfO7TByG+eimLc352/b89Hfuj33v2hf3t/XlrQYhNQFPgKYKy/L0DGoBzOgZ18cgHzFX+3l9a/Zr2Smfr8D+qwAyDLX9ZCD32mCUgfj/z3v90y81t/9NiNIyODtuNh2rOxH97J0bvf/sd3/8zP/Xkq2+9YQgVCCaEq33lPiiWXKhCX6o/zYb2ugtqDA1Om4Hgx1FQMI+zVxDrw1T/7vautz37hWztK5ZzuBfCFjuNtG0dCLO16/3v+7MYPv/+P0qViPYaCEAp8KaEoCiyoXKJQeQL9Uq4+H9brKqjbFL8yhFAAM5Jw/BimZkIJAC/t4ZHf+u3bWw8+/LV9qmIaoQ+HNoJmAVU3xJHF2c7i3pG/vPEtb/3E9e+4ayY9vhERdPgQMKBCfUXf6aX1/2e9vsoPD4AZAG4HsVVAGwpMSEgESEkTLSXEQ7/0az86vP/5T6ecFSF1ATXS0WfmIcMIK2kDU92Oe8zzP+uPjf353jvuev6md9yJvpFRyABQLiXq82K9voL6uyyKecVu42//7Yd/9LqO+5fSriuuGsOMNQg3wmrOhWWlUWiESIcC+2uLs5O68qWBG2/6wra73/nY5ttui3OZIhSoUKjEjnqYkAKEcQAtEIBKeGGCnqwdMCppaNMpuLAB/0T28EH6b36eAIjNGIJQljhGHEcQVOfTPYJQmAhQLt0ueF0K6nNXFANqjM7CDP7bT/3sL7zJjf5A8duYbNSwZ9PlaHeXIToufBFDZk0IGSMjMphvOJh17GOrEn+HbaOf33jXm1665p3vRGVwDFFAiAsQ6xrSMoG2gx5iqMQJtL12Dhj+Ru+HUiKUESJVQFWTUFeh9A6yXD8+URRDUTQCaC6t3roU1C9bHiBNuApQnz2B+378J3/";
+
+    // --- NATIVE METHODS ---
     private native void onSendConfig(String s, String v);
     public static native void onCanvasDraw(Canvas canvas, int w, int h, float d);
     static native void Switch(int i, boolean jboolean1);
@@ -116,10 +107,9 @@ public class Floating extends Service {
         display.getRealSize(screenSize);
         screenWidth = screenSize.x;
         screenHeight = screenSize.y;
-        screenDpi = getResources().getDisplayMetrics().densityDpi;
         density = getResources().getDisplayMetrics().density;
 
-        type = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ?
+        overlayType = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ?
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY :
                 WindowManager.LayoutParams.TYPE_SYSTEM_OVERLAY;
     }
@@ -130,23 +120,26 @@ public class Floating extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        // Garante que o serviço se mantenha vivo como Foreground
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForeground(1001, createNotification());
+            startForeground(NOTIFICATION_ID, createNotification());
         }
-        return START_STICKY; // Mude para STICKY para evitar que o sistema mate o serviço
+        return START_STICKY;
     }
 
-    private android.app.Notification createNotification() {
-        String channelId = "floating_service";
-        android.app.NotificationChannel channel = new android.app.NotificationChannel(
-                channelId, "Floating Service", android.app.NotificationManager.IMPORTANCE_LOW);
-        android.app.NotificationManager notificationManager = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        if (notificationManager != null) notificationManager.createNotificationChannel(channel);
+    private Notification createNotification() {
+        NotificationManager notificationManager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && notificationManager != null) {
+            NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "MIRA PRO Service", NotificationManager.IMPORTANCE_LOW);
+            notificationManager.createNotificationChannel(channel);
+        }
 
-        return new android.app.Notification.Builder(this, channelId)
-                .setContentTitle("Cheat Engine Ativo")
-                .setContentText("Monitorando memória...")
+        Notification.Builder builder = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ?
+                new Notification.Builder(this, CHANNEL_ID) :
+                new Notification.Builder(this);
+
+        return builder
+                .setContentTitle("MIRA PRO Ativo")
+                .setContentText("Monitorando memória e renderizando overlay...")
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .build();
     }
@@ -159,19 +152,13 @@ public class Floating extends Service {
     @Override
     public void onDestroy() {
         isRunning = false;
-        
-        // Interrompe threads
-        if (mUpdateCanvas != null) mUpdateCanvas.interrupt();
         if (mUpdateThread != null) mUpdateThread.interrupt();
         
-        // Remove views com segurança
         removeViewSafely(iconLayout);
         removeViewSafely(mainLayout);
         removeViewSafely(canvasLayout);
         
-        // Limpa handler
         mainHandler.removeCallbacksAndMessages(null);
-        
         super.onDestroy();
     }
 
@@ -180,61 +167,38 @@ public class Floating extends Service {
             try {
                 windowManager.removeView(view);
             } catch (IllegalArgumentException e) {
-                // View não estava adicionada, ignore
+                // Ignore
             }
         }
     }
 
-    // ----------------------------
-    // THREADS (CORRIGIDAS)
-    // ----------------------------
+    // --- THREADS ---
     private void startUpdateThreads() {
         isRunning = true;
-
-        mUpdateCanvas = new Thread(() -> {
-            Process.setThreadPriority(Process.THREAD_PRIORITY_DISPLAY);
-            while (isRunning && !Thread.currentThread().isInterrupted()) {
-                try {
-                    if (canvasLayout != null) {
-                        canvasLayout.postInvalidate();
-                    }
-                    Thread.sleep(sleepTime);
-                } catch (InterruptedException e) {
-                    break;
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-        }, "CanvasUpdater");
-        mUpdateCanvas.start();
-
         mUpdateThread = new Thread(() -> {
             Process.setThreadPriority(Process.THREAD_PRIORITY_DISPLAY);
             while (isRunning && !Thread.currentThread().isInterrupted()) {
                 try {
                     long t1 = System.currentTimeMillis();
                     
-                    // Verificação de tela (pouco frequente)
-                    if (t1 % 1000 < sleepTime) { // Aproximadamente 1x por segundo
+                    // Verificação de rotação/tela (1x/seg)
+                    if (t1 % 1000 < sleepTime) {
                         Display display = windowManager.getDefaultDisplay();
                         Point size = new Point();
                         display.getRealSize(size);
                         if (screenWidth != size.x || screenHeight != size.y) {
                             screenWidth = size.x;
                             screenHeight = size.y;
-                            mainHandler.sendEmptyMessage(0); // Atualiza layout na main thread
+                            mainHandler.sendEmptyMessage(0);
                         }
                     }
 
-                    // Atualização de título (visual)
+                    // Atualização de título visual (efeito glitch)
                     mainHandler.sendEmptyMessage(1);
 
-                    // Sleep dinâmico correto
                     long td = System.currentTimeMillis() - t1;
                     long delay = sleepTime - td;
-                    if (delay > 0) {
-                        Thread.sleep(delay);
-                    }
+                    if (delay > 0) Thread.sleep(delay);
                 } catch (InterruptedException e) {
                     break;
                 } catch (Exception e) {
@@ -249,39 +213,38 @@ public class Floating extends Service {
         @Override
         public void handleMessage(Message msg) {
             super.handleMessage(msg);
-            if (msg.what == 1) {
-                updateTitleVisual();
-            }
+            if (msg.what == 1) updateTitleVisual();
         }
     };
 
     private void updateTitleVisual() {
         try {
             String title = Title();
-            if (title != null && !title.isEmpty() && M_RAND_TITLE != null && !M_RAND_TITLE.isEmpty() && textTitle != null) {
+            if (title != null && !title.isEmpty() && textTitle != null) {
+                // Efeito de aleatoriedade sutil no título
                 Random random = new Random();
                 char[] newTitle = title.toCharArray();
-                int randIdx = random.nextInt(newTitle.length);
-                int randChoose = random.nextInt(M_RAND_TITLE.length());
-                newTitle[randIdx] = M_RAND_TITLE.charAt(randChoose);
-                textTitle.setText(String.valueOf(newTitle));
+                if (newTitle.length > 0) {
+                    int randIdx = random.nextInt(newTitle.length);
+                    newTitle[randIdx] = (char) (random.nextInt(26) + 'A');
+                    textTitle.setText(String.valueOf(newTitle));
+                }
             }
         } catch (Exception ex) {
             ex.printStackTrace();
         }
     }
 
-    // ----------------------------
-    // UI CRIATION
-    // ----------------------------
+    // --- UI CREATION ---
     private void createCanvas() {
         canvasLayoutParams = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.MATCH_PARENT, 0, getNavigationBarHeight(),
-                type,
+                WindowManager.LayoutParams.MATCH_PARENT,
+                0, 0,
+                overlayType,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-                | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE 
-                | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN 
+                | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                 | WindowManager.LayoutParams.FLAG_FULLSCREEN,
                 PixelFormat.RGBA_8888);
 
@@ -296,76 +259,129 @@ public class Floating extends Service {
         windowManager.addView(canvasLayout, canvasLayoutParams);
     }
 
-    private int getNavigationBarHeight() {
-        boolean hasMenuKey = android.view.ViewConfiguration.get(this).hasPermanentMenuKey();
-        int resourceId = getResources().getIdentifier("navigation_bar_height", "dimen", "android");
-        if (resourceId > 0 && !hasMenuKey) {
-            return getResources().getDimensionPixelSize(resourceId);
+    private class CanvasView extends View {
+        public CanvasView(Context context) {
+            super(context);
         }
-        return 0;
+        
+        @Override
+        protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            try {
+                onCanvasDraw(canvas, screenWidth, screenHeight, density);
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        }
     }
 
-    
-private class CanvasView extends View {
-    public CanvasView(Context context) {
-        super(context);
-    }
+    private void createIcon() {
+        iconLayout = new RelativeLayout(this);
+        RelativeLayout.LayoutParams iconParams = new RelativeLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        iconLayout.setLayoutParams(iconParams);
 
-    @Override
-    protected void onDraw(Canvas canvas) {
-        super.onDraw(canvas);
+        iconImg = new ImageView(this);
+        ViewGroup.LayoutParams iconImgParams = new ViewGroup.LayoutParams(
+                convertSizeToDp(iconSize),
+                convertSizeToDp(iconSize));
+        iconImg.setLayoutParams(iconImgParams);
 
         try {
-            onCanvasDraw(canvas, screenWidth, screenHeight, density);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-    }
-}
-
-private void createIcon() {
-    iconLayout = new RelativeLayout(this);
-
-    RelativeLayout.LayoutParams iconParams =
-            new RelativeLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-            );
-
-    iconLayout.setLayoutParams(iconParams);
-
-    iconImg = new ImageView(this);
-
-    ViewGroup.LayoutParams iconImgParams =
-            new ViewGroup.LayoutParams(
-                    convertSizeToDp(iconSize),
-                    convertSizeToDp(iconSize)
-            );
-
-    iconImg.setLayoutParams(iconImgParams);
-
-    try {
-        String iconBase64 = "COLE_AQUI_O_BASE64_COMPLETO_DA_SUA_IMAGEM";
-
-        byte[] decodedString = android.util.Base64.decode(
-                iconBase64,
-                android.util.Base64.DEFAULT
-        );
-
-        android.graphics.Bitmap decodedByte =
-                android.graphics.BitmapFactory.decodeByteArray(
-                        decodedString,
-                        0,
-                        decodedString.length
-                );
-
-        if (decodedByte != null) {
-            iconImg.setImageBitmap(decodedByte);
+            byte[] decodedString = Base64.decode(ICON_BASE64, Base64.DEFAULT);
+            Bitmap decodedByte = BitmapFactory.decodeByteArray(decodedString, 0, decodedString.length);
+            if (decodedByte != null) {
+                iconImg.setImageBitmap(decodedByte);
+            } else {
+                // Fallback: fundo vermelho se falhar
+                iconImg.setBackgroundColor(Color.RED);
+            }
+        } catch (Exception e) {
+            iconImg.setBackgroundColor(Color.RED);
+            e.printStackTrace();
         }
 
-    } catch (Exception e) {
-        e.printStackTrace();
+        iconLayout.addView(iconImg);
+        
+        // Touch Listener para arrastar o ícone
+        iconLayout.setOnTouchListener(new View.OnTouchListener() {
+            private int initialX, initialY;
+            private float initialTouchX, initialTouchY;
+
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                switch (event.getAction()) {
+                    case MotionEvent.ACTION_DOWN:
+                        initialX = iconLayoutParams.x;
+                        initialY = iconLayoutParams.y;
+                        initialTouchX = event.getRawX();
+                        initialTouchY = event.getRawY();
+                        return true;
+                    case MotionEvent.ACTION_MOVE:
+                        float dx = event.getRawX() - initialTouchX;
+                        float dy = event.getRawY() - initialTouchY;
+                        iconLayoutParams.x = initialX + (int) dx;
+                        iconLayoutParams.y = initialY + (int) dy;
+                        try {
+                            windowManager.updateViewLayout(iconLayout, iconLayoutParams);
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                        // Opcional: alternar visibilidade do menu ao soltar
+                        toggleMenuVisibility();
+                        return true;
+                }
+                return false;
+            }
+        });
+
+        iconLayoutParams = new WindowManager.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                0, 0,
+                overlayType,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                PixelFormat.TRANSLUCENT);
+        iconLayoutParams.gravity = Gravity.TOP | Gravity.START;
+        iconLayoutParams.x = 0;
+        iconLayoutParams.y = 0;
+
+        windowManager.addView(iconLayout, iconLayoutParams);
     }
 
-    iconLayout.addView(iconImg);
-}
+    private void createLayout() {
+        mainLayoutParams = new WindowManager.LayoutParams(
+                convertSizeToDp(layoutWidth),
+                convertSizeToDp(layoutHeight),
+                0, 0,
+                overlayType,
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+                PixelFormat.TRANSLUCENT);
+        mainLayoutParams.gravity = Gravity.TOP | Gravity.START;
+        mainLayoutParams.x = convertSizeToDp(iconSize);
+        mainLayoutParams.y = convertSizeToDp(iconSize);
+
+        mainLayout = new LinearLayout(this);
+        mainLayout.setOrientation(LinearLayout.VERTICAL);
+        mainLayout.setBackgroundColor(Color.TRANSPARENT);
+        
+        // Título
+        textTitle = new TextView(this);
+        textTitle.setText(M_RAND_TITLE);
+        textTitle.setTextColor(Color.WHITE);
+        textTitle.setTextSize(16);
+        textTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        titleParams.setMargins(10, 10, 10, 10);
+        textTitle.setLayoutParams(titleParams);
+        mainLayout.addView(textTitle);
+
+        // Placeholder para conteúdo (Aim, Settings, etc.)
+        // Aqui você pode adicionar mais views conforme necessário
+        TextView placeholder = new TextView(this);
+        placeholder.setText("Módulo Ativo
