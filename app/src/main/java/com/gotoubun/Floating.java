@@ -384,4 +384,4 @@ public class Floating extends Service {
         // Placeholder para conteúdo (Aim, Settings, etc.)
         // Aqui você pode adicionar mais views conforme necessário
         TextView placeholder = new TextView(this);
-        placeholder.setText("Módulo Ativo
+        placeholder.setText("Módulo Ativo");
