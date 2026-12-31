@@ -59,7 +59,7 @@ public class Launcher {
         }
         
         // Verifica permissão de Notificações (Android 13+)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        if (Build.VERSION.SDK_INT >= 33) {
             // A verificação de permissão de notificação é feita via Activity,
             // mas aqui podemos assumir que foi pedida no MainActivity
         }
@@ -82,7 +82,7 @@ public class Launcher {
         }
         
         // Pede permissão de Notificações (Android 13+)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        if (Build.VERSION.SDK_INT >= 33) {
             // O pedido de permissão de notificação deve ser feito via Activity
             // Este método é apenas para Overlay
         }
