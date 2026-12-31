@@ -305,22 +305,24 @@ public class Floating extends Service {
         return 0;
     }
 
-    private class CanvasView extends View {
-        public CanvasView(Context context) {
-            super(context);
-        }
-        
-        @Override
-        protected void onDraw(Canvas canvas) {
-            try {
-                onCanvasDraw(canvas, screenWidth, screenHeight, density);
-            } catch (Exception ex) {
-                ex.printStackTrace();
-            }
-        }
+    
+private class CanvasView extends View {
+    public CanvasView(Context context) {
+        super(context);
     }
 
-    
+    @Override
+    protected void onDraw(Canvas canvas) {
+        super.onDraw(canvas);
+
+        try {
+            onCanvasDraw(canvas, screenWidth, screenHeight, density);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+}
+
 private void createIcon() {
     iconLayout = new RelativeLayout(this);
 
