@@ -301,80 +301,121 @@ public class Floating extends Service {
             iconImg.setBackgroundColor(Color.RED);
             e.printStackTrace();
         }
+iconLayout.addView(iconImg);
 
-        iconLayout.addView(iconImg);
-        
-        // Touch Listener para arrastar o ícone
-        iconLayout.setOnTouchListener(new View.OnTouchListener() {
-            private int initialX, initialY;
-            private float initialTouchX, initialTouchY;
+// Touch Listener para arrastar o ícone    
+iconLayout.setOnTouchListener(new View.OnTouchListener() {    
+    private int initialX, initialY;    
+    private float initialTouchX, initialTouchY;    
 
-            @Override
-            public boolean onTouch(View v, MotionEvent event) {
-                switch (event.getAction()) {
-                    case MotionEvent.ACTION_DOWN:
-                        initialX = iconLayoutParams.x;
-                        initialY = iconLayoutParams.y;
-                        initialTouchX = event.getRawX();
-                        initialTouchY = event.getRawY();
-                        return true;
-                    case MotionEvent.ACTION_MOVE:
-                        float dx = event.getRawX() - initialTouchX;
-                        float dy = event.getRawY() - initialTouchY;
-                        iconLayoutParams.x = initialX + (int) dx;
-                        iconLayoutParams.y = initialY + (int) dy;
-                        try {
-                            windowManager.updateViewLayout(iconLayout, iconLayoutParams);
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }
-                        return true;
-                    case MotionEvent.ACTION_UP:
-                        // Opcional: alternar visibilidade do menu ao soltar
-                        toggleMenuVisibility();
-                        return true;
-                }
-                return false;
-            }
-        });
+    @Override    
+    public boolean onTouch(View v, MotionEvent event) {    
+        switch (event.getAction()) {    
+            case MotionEvent.ACTION_DOWN:    
+                initialX = iconLayoutParams.x;    
+                initialY = iconLayoutParams.y;    
+                initialTouchX = event.getRawX();    
+                initialTouchY = event.getRawY();    
+                return true;    
+            case MotionEvent.ACTION_MOVE:    
+                float dx = event.getRawX() - initialTouchX;    
+                float dy = event.getRawY() - initialTouchY;    
+                iconLayoutParams.x = initialX + (int) dx;    
+                iconLayoutParams.y = initialY + (int) dy;    
+                try {    
+                    windowManager.updateViewLayout(iconLayout, iconLayoutParams);    
+                } catch (Exception e) {    
+                    e.printStackTrace();    
+                }    
+                return true;    
+            case MotionEvent.ACTION_UP:    
+                toggleMenuVisibility();    
+                return true;    
+        }    
+        return false;    
+    }    
+});    
 
-        iconLayoutParams = new WindowManager.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                0, 0,
-                overlayType,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-                PixelFormat.TRANSLUCENT);
-        iconLayoutParams.gravity = Gravity.TOP | Gravity.START;
-        iconLayoutParams.x = 0;
-        iconLayoutParams.y = 0;
+iconLayoutParams = new WindowManager.LayoutParams(    
+        ViewGroup.LayoutParams.WRAP_CONTENT,    
+        ViewGroup.LayoutParams.WRAP_CONTENT,    
+        0, 0,    
+        overlayType,    
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,    
+        PixelFormat.TRANSLUCENT);    
+iconLayoutParams.gravity = Gravity.TOP | Gravity.START;    
+iconLayoutParams.x = 0;    
+iconLayoutParams.y = 0;    
 
-        windowManager.addView(iconLayout, iconLayoutParams);
-    }
+windowManager.addView(iconLayout, iconLayoutParams);
 
-    private void createLayout() {
-        mainLayoutParams = new WindowManager.LayoutParams(
-                convertSizeToDp(layoutWidth),
-                convertSizeToDp(layoutHeight),
-                0, 0,
-                overlayType,
-                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
-                PixelFormat.TRANSLUCENT);
-        mainLayoutParams.gravity = Gravity.TOP | Gravity.START;
-        mainLayoutParams.x = convertSizeToDp(iconSize);
-        mainLayoutParams.y = convertSizeToDp(iconSize);
+}
 
-        mainLayout = new LinearLayout(this);
-        mainLayout.setOrientation(LinearLayout.VERTICAL);
-        mainLayout.setBackgroundColor(Color.TRANSPARENT);
-        
-        // Título
-        textTitle = new TextView(this);
-        textTitle.setText(M_RAND_TITLE);
-        textTitle.setTextColor(Color.WHITE);
-        textTitle.setTextSize(16);
-        textTitle.setTypeface(Typeface.DEFAULT_BOLD);
-        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        titleParams.setMargins(
+private void createLayout() {
+mainLayoutParams = new WindowManager.LayoutParams(
+convertSizeToDp(layoutWidth),
+convertSizeToDp(layoutHeight),
+0, 0,
+overlayType,
+WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+PixelFormat.TRANSLUCENT);
+mainLayoutParams.gravity = Gravity.TOP | Gravity.START;
+mainLayoutParams.x = convertSizeToDp(iconSize);
+mainLayoutParams.y = convertSizeToDp(iconSize);
+
+mainLayout = new LinearLayout(this);    
+mainLayout.setOrientation(LinearLayout.VERTICAL);    
+mainLayout.setBackgroundColor(Color.TRANSPARENT);    
+    
+// Título    
+textTitle = new TextView(this);    
+textTitle.setText(M_RAND_TITLE);    
+textTitle.setTextColor(Color.WHITE);    
+textTitle.setTextSize(16);    
+textTitle.setTypeface(Typeface.DEFAULT_BOLD);    
+LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(    
+        ViewGroup.LayoutParams.WRAP_CONTENT,    
+        ViewGroup.LayoutParams.WRAP_CONTENT);    
+titleParams.setMargins(10, 10, 10, 10);    
+textTitle.setLayoutParams(titleParams);    
+mainLayout.addView(textTitle);    
+
+// Placeholder para conteúdo (Aim, Settings, etc.)    
+// Aqui você pode adicionar mais views conforme necessário    
+TextView placeholder = new TextView(this);    
+placeholder.setText("Módulo Ativo");    
+placeholder.setTextColor(Color.WHITE);    
+placeholder.setPadding(20, 20, 20, 20);    
+mainLayout.addView(placeholder);    
+
+// Botão de Fechar    
+Button btnClose = new Button(this);    
+btnClose.setText("Fechar");    
+btnClose.setOnClickListener(v -> stopSelf());    
+LinearLayout.LayoutParams closeParams = new LinearLayout.LayoutParams(    
+        ViewGroup.LayoutParams.MATCH_PARENT,    
+        ViewGroup.LayoutParams.WRAP_CONTENT);    
+closeParams.setMargins(10, 10, 10, 10);    
+btnClose.setLayoutParams(closeParams);    
+mainLayout.addView(btnClose);    
+
+mainLayout.setVisibility(View.GONE); // Começa oculto    
+windowManager.addView(mainLayout, mainLayoutParams);
+
+}
+
+private void toggleMenuVisibility() {
+if (mainLayout != null) {
+if (mainLayout.getVisibility() == View.VISIBLE) {
+mainLayout.setVisibility(View.GONE);
+} else {
+mainLayout.setVisibility(View.VISIBLE);
+}
+}
+}
+
+private int convertSizeToDp(int dp) {
+return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, getResources().getDisplayMetrics());
+}
+
+}
