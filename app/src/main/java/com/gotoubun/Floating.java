@@ -377,11 +377,4 @@ public class Floating extends Service {
         LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        titleParams.setMargins(10, 10, 10, 10);
-        textTitle.setLayoutParams(titleParams);
-        mainLayout.addView(textTitle);
-
-        // Placeholder para conteúdo (Aim, Settings, etc.)
-        // Aqui você pode adicionar mais views conforme necessário
-        TextView placeholder = new TextView(this);
-        placeholder.setText("Módulo Ativo");
+        titleParams.setMargins(
